@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>StarCrypto Academy & News Radar</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Верхняя панель -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo">⭐️</span>
+        <div>
+          <div class="brand-title">StarCrypto</div>
+          <div class="brand-sub">Academy &amp; News Radar</div>
+        </div>
+      </div>
+      <div class="user-pill" id="userBadge" title="Ваш Telegram ID">
+        <span id="userRoleDot" class="role-dot"></span>
+        <span id="userIdLabel">ID: ...</span>
+      </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="main-content">
+      <!-- ВКЛАДКА 1: КУРСЫ -->
+      <section id="tab-courses" class="tab-view active">
+        <div class="hero-banner">
+          <div class="hero-badge">🎓 Навчання у Telegram</div>
+          <h1>Освой крипторинок з нуля до PRO</h1>
+          <p>Захищені інтерактивні презентації, адаптовані під смартфон і ПК. Доступ залишається назавжди.</p>
+        </div>
+
+        <div class="filter-chips" id="categoryFilters">
+          <button class="chip active" data-cat="all">Усі</button>
+          <button class="chip" data-cat="База">База</button>
+          <button class="chip" data-cat="PRO">PRO</button>
+          <button class="chip" data-cat="DeFi">DeFi (Скоро)</button>
+          <button class="chip" data-cat="Безпека">Безпека (Скоро)</button>
+        </div>
+
+        <div id="coursesList" class="courses-grid"></div>
+      </section>
+
+      <!-- ВКЛАДКА 2: НОВОСТНОЙ РАДАР -->
+      <section id="tab-news" class="tab-view">
+        <div class="news-header-card">
+          <div class="news-badge">📡 Щодня о 12:00 за Києвом</div>
+          <h2>Крипто-Радар Новин</h2>
+          <p>Тільки факти, макрозвіти США та події з першоджерел, що рухають волатильність. Без шуму та прогнозів «вище/нижче».</p>
+          <div id="newsSubBox" class="news-sub-box"></div>
+        </div>
+
+        <div id="newsFeed" class="news-feed"></div>
+      </section>
+
+      <!-- ВКЛАДКА 3: СПЕЦ-КОД И ОПЛАТА ПОДАРКОМ -->
+      <section id="tab-gift" class="tab-view">
+        <div class="card-panel">
+          <h2>🎁 Оплата подарунком та Спец-код</h2>
+          <p class="muted">
+            Ви можете оплатити курс або підписку Telegram-подарунком (повністю або частково зі знижкою на доплату зірками).
+          </p>
+
+          <div class="id-copy-box">
+            <div>
+              <div class="label-sm">Ваш Telegram ID для модератора</div>
+              <div class="id-value" id="giftUserId">—</div>
+            </div>
+            <button id="btnCopyMyId" class="btn btn-secondary btn-sm">📋 Копіювати</button>
+          </div>
+
+          <ol class="steps-list">
+            <li>Скопіюйте ваш <b>Telegram ID</b> вище.</li>
+            <li>Напишіть модератору та домовтеся про подарунок.</li>
+            <li>Отримайте персональний одноразовий код (прив'язаний лише до вашого акаунту).</li>
+            <li>Введіть код нижче — доступ відкриється автоматично або за зниженою ціною в ⭐️.</li>
+          </ol>
+
+          <button id="btnContactMod" class="btn btn-outline full-width">
+            💬 Написати модератору
+          </button>
+        </div>
+
+        <div class="card-panel">
+          <h3>🔑 Активувати персональний код</h3>
+          <div class="redeem-row">
+            <input
+              type="text"
+              id="promoCodeInput"
+              class="input-field"
+              placeholder="Наприклад: GIFT-A1B2-C3D4"
+              autocomplete="off"
+            />
+            <button id="btnRedeemCode" class="btn btn-primary">Активувати</button>
+          </div>
+          <div id="redeemResult" class="status-msg"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: ПАНЕЛЬ МОДЕРАТОРА / АДМИНА -->
+      <section id="tab-staff" class="tab-view">
+        <div id="adminStatsCard" class="card-panel hidden">
+          <h2>👑 Статистика Адміністратора</h2>
+          <div id="adminStatsGrid" class="stats-grid"></div>
+          <div class="admin-actions-row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <button id="btnTriggerNews" class="btn btn-primary btn-sm">📡 Розіслати новини зараз</button>
+            <button id="btnTestStar" class="btn btn-gold btn-sm">🧪 Тест оплати (1 ⭐️)</button>
+            <button id="btnRefundStar" class="btn btn-secondary btn-sm">💸 Повернути останні ⭐️ (Refund)</button>
+            <button id="btnGrantSelf" class="btn btn-outline btn-sm">👑 Відкрити собі все</button>
+            <button id="btnResetSelf" class="btn btn-outline btn-sm">🧹 Режим покупця (скинути)</button>
+          </div>
+
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <h3 style="margin:0 0 6px;font-size:16px;">📢 Написати всім підписникам новин</h3>
+            <p class="muted" style="margin-bottom:10px;">
+              Особисте термінове сповіщення: прийде в Telegram кожному, хто купив підписку на новини.
+            </p>
+            <div class="form-grid" style="margin:8px 0;">
+              <label>
+                <span>Заголовок / Дата події</span>
+                <input
+                  type="text"
+                  id="adminNewsTitle"
+                  class="input-field"
+                  value="⚡️ Важлива новина"
+                  placeholder="Напр. ⚡️ Важливо сьогодні (01.12)"
+                />
+              </label>
+              <label>
+                <span>Текст важливої новини для підписників</span>
+                <textarea
+                  id="adminNewsText"
+                  class="input-field"
+                  rows="4"
+                  placeholder="Напишіть, що вплинуло на ринок, чому це важливо і на що звернути увагу..."
+                  style="resize:vertical;font-family:inherit;"
+                ></textarea>
+              </label>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px;cursor:pointer;">
+              <input type="checkbox" id="adminNewsSaveFeed" checked />
+              <span>Також зберегти це повідомлення у вкладку «📡 Новини»</span>
+            </label>
+            <button id="btnBroadcastNews" class="btn btn-primary full-width">
+              📢 Надіслати всім підписникам новин
+            </button>
+            <div id="adminBroadcastStatus" class="status-msg"></div>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <h2>🛡 Створити персональний спец-код</h2>
+          <p class="muted">Код буде жорстко прив'язаний до Telegram ID покупця та згорить після одного використання.</p>
+
+          <div class="form-grid">
+            <label>
+              <span>Telegram ID покупця</span>
+              <input type="number" id="staffTargetId" class="input-field" placeholder="Напр. 123456789" />
+            </label>
+            <label>
+              <span>Продукт</span>
+              <select id="staffProduct" class="input-field">
+                <option value="course_basic">Базовий курс (250 ⭐️)</option>
+                <option value="course_pro">Продвинутий курс (2000 ⭐️)</option>
+                <option value="sub_news_30d">Підписка Новини 30 дн. (1000 ⭐️)</option>
+              </select>
+            </label>
+            <label>
+              <span>Спец-ціна в ⭐️ (0 = безкоштовно після подарунка)</span>
+              <input type="number" id="staffPrice" class="input-field" value="0" min="0" />
+            </label>
+            <label>
+              <span>Коментар (необов'язково)</span>
+              <input type="text" id="staffNote" class="input-field" placeholder="Напр. Подарунок Ведмідь" />
+            </label>
+          </div>
+
+          <button id="btnCreateCode" class="btn btn-primary full-width">✨ Згенерувати код</button>
+          <div id="staffCreatedBox" class="created-code-box hidden"></div>
+        </div>
+
+        <div class="card-panel">
+          <h3>📜 Останні створені коди</h3>
+          <div id="staffCodesList" class="codes-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ЗАЩИЩЕННЫЙ ПЛЕЕР ПРЕЗЕНТАЦИЙ (МОДАЛЬНЫЙ ЭКРАН) -->
+    <div id="playerOverlay" class="player-overlay hidden no-copy">
+      <div class="player-topbar">
+        <button id="btnClosePlayer" class="btn btn-secondary btn-sm">✕ Закрити</button>
+        <div class="player-title-wrap">
+          <div id="playerCourseTitle" class="player-course-title">Курс</div>
+          <div id="playerSlideCounter" class="player-slide-counter">Слайд 1 / 22</div>
+        </div>
+        <button id="btnToggleToc" class="btn btn-secondary btn-sm">📑 Зміст</button>
+      </div>
+
+      <div class="player-progress-bar">
+        <div id="playerProgressFill" class="player-progress-fill"></div>
+      </div>
+
+      <div class="player-body">
+        <!-- Боковое оглавление (на ПК всегда видно, на мобильном выезжает) -->
+        <aside id="playerTocDrawer" class="player-toc">
+          <div class="toc-header">
+            <span>Зміст курсу</span>
+            <button id="btnCloseToc" class="btn-icon mobile-only">✕</button>
+          </div>
+          <div id="playerTocList" class="toc-list"></div>
+        </aside>
+
+        <!-- Рабочая область слайда и конспекта -->
+        <div class="player-stage">
+          <!-- Переключатель вида -->
+          <div class="view-mode-bar">
+            <button class="mode-btn active" data-mode="slide">🖼 Презентація</button>
+            <button class="mode-btn" data-mode="both">🖼 + 📖 З конспектом</button>
+            <button class="mode-btn" data-mode="text">📖 Лише текст</button>
+            <button id="btnZoomSlide" class="mode-btn">🔍 Зум: 1x</button>
+          </div>
+
+          <div id="slideCanvasWrap" class="slide-canvas-wrap">
+            <canvas id="slideCanvas"></canvas>
+            <div id="demoBanner" class="demo-banner hidden">
+              👀 Демо-перегляд. Придбайте курс, щоб відкрити всі слайди!
+            </div>
+          </div>
+
+          <div id="lessonTextCard" class="lesson-text-card no-copy">
+            <div id="lessonModuleTag" class="lesson-module-tag"></div>
+            <h3 id="lessonTitle" class="lesson-title"></h3>
+            <div id="lessonBody" class="lesson-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-footer">
+        <button id="btnPrevSlide" class="btn btn-secondary">← Назад</button>
+        <button id="btnNextSlide" class="btn btn-primary">Далі →</button>
+      </div>
+    </div>
+
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="courses">
+        <span class="nav-icon">🎓</span>
+        <span>Курси</span>
+      </button>
+      <button class="nav-item" data-tab="news">
+        <span class="nav-icon">📡</span>
+        <span>Новини</span>
+      </button>
+      <button class="nav-item" data-tab="gift">
+        <span class="nav-icon">🎁</span>
+        <span>Подарунок</span>
+      </button>
+      <button class="nav-item hidden" id="navStaffBtn" data-tab="staff">
+        <span class="nav-icon">🛡</span>
+        <span>Модер</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
